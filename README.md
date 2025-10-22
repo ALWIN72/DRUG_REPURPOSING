@@ -1,28 +1,194 @@
-AI-Driven Drug Repurposing Tool
+🧠 Drug-Disease Association Predictor
+A Graph Neural Network (GNN) system that predicts associations between drugs and diseases using biological knowledge graphs from the Comparative Toxicogenomics Database (CTD).
 
-This project demonstrates an approach to identifying new potential uses for existing drugs (drug repurposing) by leveraging complex relationships found in public biological and chemical databases.
+📋 Overview
+This project constructs a biological knowledge graph from CTD data and uses Graph Convolutional Networks (GCN) to predict potential drug-disease relationships. The system can identify novel therapeutic applications for existing drugs and understand disease mechanisms through network analysis.
 
-💊 Project Goal
+🎯 Features
+Data Integration: Processes multiple CTD datasets (drug-gene, gene-disease, drug-disease)
 
-To find novel candidates for treating diseases (like Alzheimer's and Osteoporosis) by connecting existing drugs to diseases through intermediate genes. This is achieved using a specialized Artificial Intelligence technique called a Graph Convolutional Network (GCN).
+Knowledge Graph Construction: Builds heterogeneous graphs with multiple node and edge types
 
-🧬 How the System Works (The Science)
+Graph Neural Network: Implements GCN for semi-supervised node classification
 
-The system is built on data from the Comparative Toxicogenomics Database (CTD), which contains millions of known connections between Chemicals/Drugs, Genes, and Diseases.
-Network Creation: We model the entire CTD dataset as a massive Heterogeneous Graph. In this graph, drugs, genes, and diseases are nodes, and the known relationships (e.g., "Drug affects Gene," "Gene is associated with Disease") are the edges.
+Similarity Analysis: Computes cosine similarity between drug and disease embeddings
 
-Learning Embeddings: The Graph Convolutional Network (GCN) is trained to analyze the structure of this network. It learns a numerical representation (an embedding) for every drug, gene, and disease. Nodes that are functionally similar or close in the network will have similar embeddings.
+Multi-relational Modeling: Handles different biological relationship types
 
-Prediction (Repurposing): To predict if a drug can treat a disease, we measure the Cosine Similarity between the drug's embedding and the disease's embedding.
-High Similarity $\implies$ The drug's neighborhood in the network is very similar to the disease's neighborhood. The GCN predicts a high probability of a connection, suggesting a repurposing candidate.
+🏗️ Architecture
+Data Flow
+CTD TSV Files → Data Processor → Knowledge Graph → GCN Model → Predictions
 
-Low Similarity $\implies$ No strong predicted connection.
+Node Types: Drugs, Diseases, Genes
 
-📊 Interpreting the Web Application Results
-The index.html file provides an interactive table of predicted candidates.
-| Element | Meaning | How to Interpret |
-| Chemical/Drug | The drug being considered for repurposing. | Click the name to see the predicted interaction path. |
-| Inference Score | A calculated measure of similarity between the drug and disease embeddings. | Scores $> 10$ are strong candidates. This is the core prediction. |
-| Direct Evidence | Indicates if CTD already contains a known treatment/association (i.e., this isn't a new prediction). | "No Direct Evidence" means the GCN found a novel, repurposing candidate. |
-| Inference Gene | The gene(s) that link the drug's effect to the disease's mechanism, often forming the path: Drug $\rightarrow$ Gene $\rightarrow$ Disease. | This is the biological hypothesis justifying the repurposing prediction. |
-These additions should dramatically improve the user experience by providing clear, visual, and textual guidance on both the results and the underlying methodology! Let me know if you would like to refine the explanation of the Inference Score or expand the filtering options in the table.
+Edge Types: Drug-gene interactions, Gene-disease associations, Drug-disease relationships
+
+Model Architecture
+2-layer Graph Convolutional Network (GCN)
+
+Hidden Dimensions: 16 units
+
+Activation: ReLU with Dropout (0.5)
+
+Loss Function: Cross Entropy
+
+Optimizer: Adam (lr=0.01, weight_decay=5e-4)
+
+📊 Dataset
+Required Files
+Place these CTD TSV files in the project directory:
+
+ctd_drug_disease.tsv - Direct drug-disease relationships
+
+ctd_drug_gene.tsv - Drug-gene interactions
+
+ctd_gene_disease.tsv - Gene-disease associations
+
+Target Diseases
+Alzheimer Disease (MESH:D000544)
+
+Osteoporosis (MESH:D015179)
+
+🚀 Installation
+Prerequisites
+bash
+Python 3.8+
+pip install torch torch-geometric pandas networkx scikit-learn matplotlib
+Dependencies
+python
+torch>=1.9.0
+torch-geometric>=2.0.0
+pandas>=1.3.0
+networkx>=2.6.0
+scikit-learn>=1.0.0
+numpy>=1.21.0
+💻 Usage
+Basic Execution
+bash
+python drug_disease_predictor.py
+Step-by-Step Process
+Data Loading: Automatically loads and cleans CTD TSV files
+
+Graph Construction: Builds knowledge graph with nodes and edges
+
+Feature Generation: Creates node features based on type and network properties
+
+Model Training: Trains GCN for 100 epochs
+
+Evaluation: Computes accuracy and AUC metrics
+
+Prediction: Generates drug-disease similarity scores
+
+Example Output
+text
+=== NETWORK STATISTICS ===
+Diseases: 2
+Drugs: 1500
+Genes: 8000
+Total edges: 25000
+
+Starting GCN Training...
+Epoch: 010, Loss: 0.4523, Test Acc: 0.7500, Test AUC: 0.8123
+
+--- Example Prediction ---
+Drug: Donepezil (MESH:D000123)
+Similarity to Alzheimer Disease: 0.8943
+Similarity to Osteoporosis: 0.2341
+📈 Results Interpretation
+Metrics
+Accuracy: Classification accuracy on disease nodes
+
+AUC-ROC: Area under ROC curve (ranking quality)
+
+Cosine Similarity: Measures association strength between drugs and diseases
+
+Interpretation Guide
+High similarity scores indicate strong predicted associations
+
+Model learns from network structure and biological relationships
+
+Predictions are based on graph connectivity and feature propagation
+
+🔬 Scientific Applications
+Drug Repurposing
+Identify new therapeutic uses for existing drugs by finding high similarity to disease embeddings.
+
+Mechanism Understanding
+Analyze which genes and pathways connect drugs to diseases through the knowledge graph.
+
+Biomarker Discovery
+Identify key genes that serve as bridges between drug targets and disease mechanisms.
+
+🛠️ Customization
+Adding New Diseases
+python
+self.diseases = {
+    'MESH:D000544': 'Alzheimer Disease',
+    'MESH:D015179': 'Osteoporosis',
+    'MESH:D001249': 'New Disease'  # Add new entries
+}
+Modifying Model Architecture
+python
+class EnhancedGCN(torch.nn.Module):
+    def __init__(self, num_node_features, hidden_channels, num_classes):
+        super().__init__()
+        self.conv1 = GCNConv(num_node_features, hidden_channels)
+        self.conv2 = GCNConv(hidden_channels, hidden_channels//2)  # Additional layer
+        self.conv3 = GCNConv(hidden_channels//2, num_classes)
+📁 Project Structure
+text
+drug_disease_predictor/
+│
+├── drug_disease_predictor.py    # Main implementation
+├── ctd_drug_disease.tsv         # CTD data files
+├── ctd_drug_gene.tsv
+├── ctd_gene_disease.tsv
+├── requirements.txt
+└── README.md
+⚠️ Limitations
+Data Quality: Dependent on CTD data completeness and accuracy
+
+Graph Size: Performance may vary with graph scale
+
+Interpretability: GNN decisions can be complex to interpret biologically
+
+Validation: Requires experimental validation for predictions
+
+🔮 Future Enhancements
+Add attention mechanisms (GAT)
+
+Incorporate additional data sources (DrugBank, DisGeNET)
+
+Implement explainable AI for prediction interpretation
+
+Add web interface for easy interaction
+
+Support for multi-modal data integration
+
+📚 References
+Comparative Toxicogenomics Database: ctdbase.org
+
+Kipf, T. N., & Welling, M. (2016). Semi-Supervised Classification with Graph Convolutional Networks
+
+Torch Geometric: pytorch-geometric.readthedocs.io
+
+👥 Contributors
+[Your Name]
+
+[Add team members]
+
+📄 License
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+🤝 Contributing
+Fork the repository
+
+Create a feature branch (git checkout -b feature/AmazingFeature)
+
+Commit your changes (git commit -m 'Add some AmazingFeature')
+
+Push to the branch (git push origin feature/AmazingFeature)
+
+Open a Pull Request
+
+⭐ If you find this project useful, please give it a star!
